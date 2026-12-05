@@ -3,7 +3,7 @@ var game;
 var bgOnly = false,
   showcaseOnly = false;
 
-var version = "v1.22.0";
+var version = "v1.22.1";
 (() => {
   var e = {
       8465: (e, t, a) => {
@@ -45910,16 +45910,25 @@ var version = "v1.22.0";
                   }),
                 ),
                 ...h.gravityPortals.map((e, t) =>
-                  GravityPortalSprite.Single({
-                    id: `GravityPortal-${t}`,
-                    gravityPortal: e,
-                    isEditor: true,
-                    justHit: false,
-                    rotation:
-                      "right" === e.direction ? 180 :
-                      "up" === e.direction ? 90 :
-                      "down" === e.direction ? 270 : 0,
-                  }),
+                  GravityPortalSprite.Single(
+                    {
+                      id: `GravityPortal-${t}`,
+                      gravityPortal: e,
+                      isEditor: true,
+                      justHit: false,
+                      rotation:
+                        "right" === e.direction ? 180 :
+                        "up" === e.direction ? 90 :
+                        "down" === e.direction ? 270 : 0,
+                    },
+                    (t) => {
+                      t.gravityPortal = e;
+                      t.rotation =
+                        "right" === e.direction ? 180 :
+                        "up" === e.direction ? 90 :
+                        "down" === e.direction ? 270 : 0;
+                    },
+                  ),
                 ),
                 ...h.collectibles.map((e, t) =>
                   qo.Single({
@@ -46244,14 +46253,23 @@ var version = "v1.22.0";
                     scale: scale,
                   });
                 case "gravityPortal":
-                  return GravityPortalSprite.Single({
-                    id: `PlacingGravityPortal-${a}`,
-                    gravityPortal: e,
-                    rotation:
-                      "right" === e.direction ? 180 :
-                      "up" === e.direction ? 90 :
-                      "down" === e.direction ? 270 : 0,
-                  });
+                  return GravityPortalSprite.Single(
+                    {
+                      id: `PlacingGravityPortal-${a}`,
+                      gravityPortal: e,
+                      rotation:
+                        "right" === e.direction ? 180 :
+                        "up" === e.direction ? 90 :
+                        "down" === e.direction ? 270 : 0,
+                    },
+                    (t) => {
+                      t.gravityPortal = e;
+                      t.rotation =
+                        "right" === e.direction ? 180 :
+                        "up" === e.direction ? 90 :
+                        "down" === e.direction ? 270 : 0;
+                    },
+                  );
               }
             })(),
             r,
