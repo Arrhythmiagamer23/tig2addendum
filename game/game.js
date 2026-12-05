@@ -3,7 +3,7 @@ var game;
 var bgOnly = false,
   showcaseOnly = false;
 
-var version = "v1.21.0";
+var version = "v1.22.0";
 (() => {
   var e = {
       8465: (e, t, a) => {
@@ -15743,6 +15743,23 @@ var version = "v1.21.0";
                   },
                 ];
               })(e);
+            case "gravityPortal":
+              return (function ({
+                x: e,
+                y: t,
+                width: a,
+                height: i,
+                direction: n,
+              }) {
+                return [
+                  {
+                    x: e,
+                    y: t,
+                    width: "left" === n || "right" === n ? a : i,
+                    height: "left" === n || "right" === n ? i : a,
+                  },
+                ];
+              })(e);
             case "enemy":
               return [
                 {
@@ -15774,7 +15791,7 @@ var version = "v1.21.0";
           );
         }
         function q(e) {
-          return "walker" === e || "walkerHelmet" === e;
+          return "walker" === e || "walkerHelmet" === e || "walkerJumper" === e;
         }
         const $ = {
             updateXY: function (e, t, a) {
@@ -16488,6 +16505,37 @@ var version = "v1.21.0";
                     : "left",
               };
             },
+            newGravityPortal: (e) => {
+              var t, a, i, n, s, o;
+              return {
+                type: "gravityPortal",
+                array: "gravityPortals",
+                x:
+                  null !== (t = null == e ? void 0 : e.x) && void 0 !== t
+                    ? t
+                    : 0,
+                y:
+                  null !== (a = null == e ? void 0 : e.y) && void 0 !== a
+                    ? a
+                    : 0,
+                width:
+                  null !== (i = null == e ? void 0 : e.width) && void 0 !== i
+                    ? i
+                    : 30,
+                height:
+                  null !== (n = null == e ? void 0 : e.height) && void 0 !== n
+                    ? n
+                    : 90,
+                polarity:
+                  null !== (s = null == e ? void 0 : e.polarity) && void 0 !== s
+                    ? s
+                    : "yellow", // "yellow" = invert (-1), "blue" = normal (1)
+                direction:
+                  null !== (o = null == e ? void 0 : e.direction) && void 0 !== o
+                    ? o
+                    : "left",
+              };
+            },
             addPortalPairId: function (e, t) {
               const a = t.portals.reduce((e, t) => Math.max(e, t.pairId), 0);
               return Object.assign(Object.assign({}, e), { pairId: a + 1 });
@@ -16862,6 +16910,7 @@ var version = "v1.21.0";
                     obj.height - 2 * inset,
                   );
                 case "portal":
+                case "gravityPortal":
                   return "up" === obj.direction || "down" === obj.direction
                     ? getRectPoly(obj.x, obj.y, obj.height, obj.width)
                     : getRectPoly(obj.x, obj.y, obj.width, obj.height);
@@ -18884,6 +18933,7 @@ var version = "v1.21.0";
             springs: [...e.springs].sort(sBP),
             portals: [...e.portals].sort(sBP),
             collectibles: [...e.collectibles].sort(sBP),
+            gravityPortals: [...e.gravityPortals].sort(sBP),
           };
         }
         function getMinY(e) {
@@ -18933,6 +18983,7 @@ var version = "v1.21.0";
             springs: e.springs || [],
             portals: e.portals || [],
             collectibles: e.collectibles || [],
+            gravityPortals: e.gravityPortals || [],
           };
           return Object.assign(
             {
@@ -19184,6 +19235,7 @@ var version = "v1.21.0";
                 springs: [],
                 portals: [],
                 collectibles: [],
+                gravityPortals: [],
               };
             },
             setLayoutAtTime: function (e, t, a, i, n, s, o, fallTypes) {
@@ -19341,6 +19393,7 @@ var version = "v1.21.0";
                 springs: 0,
                 portals: 0,
                 collectibles: 0,
+                gravityPortals: 0,
               };
             },
             isObjectInViewX: ha,
@@ -19384,6 +19437,7 @@ var version = "v1.21.0";
                 springs: [...e.springs],
                 portals: [...e.portals],
                 collectibles: [...e.collectibles],
+                gravityPortals: [...e.gravityPortals],
               };
             },
           };
@@ -19432,6 +19486,8 @@ var version = "v1.21.0";
               return { type: "portalState" };
             case "collectibles":
               return { type: "collectibleState", wasPickedUp: false };
+            case "gravityPortals":
+              return { type: "gravityPortalState", wasHit: false };
           }
         }
         const destroyableObjects = ["saws", "blocks", "spikes", "enemies"],
@@ -19487,6 +19543,7 @@ var version = "v1.21.0";
               springs: e.springs.map((j) => wa(j.array)),
               portals: e.portals.map((j) => wa(j.array)),
               collectibles: e.collectibles.map((j) => wa(j.array)),
+              gravityPortals: e.gravityPortals.map((j) => wa(j.array)),
             };
           },
           getInitStateForArray: wa,
@@ -19506,6 +19563,7 @@ var version = "v1.21.0";
               springs: [],
               portals: [],
               collectibles: [],
+              gravityPortals: [],
             };
           },
           isStatefulArrayThatResetsOnMove: function (e) {
@@ -19703,7 +19761,8 @@ var version = "v1.21.0";
               p = a("switchPlatforms"),
               g = a("springs"),
               m = a("portals"),
-              f = a("collectibles");
+              f = a("collectibles"),
+              v = a("gravityPortals");
             return {
               sortedState: {
                 blocks: i.state,
@@ -19720,6 +19779,7 @@ var version = "v1.21.0";
                 springs: g.state,
                 portals: m.state,
                 collectibles: f.state,
+                gravityPortals: v.state,
               },
               originalIndexes: {
                 blocks: i.originalIndexes,
@@ -19736,6 +19796,7 @@ var version = "v1.21.0";
                 springs: g.originalIndexes,
                 portals: m.originalIndexes,
                 collectibles: f.originalIndexes,
+                gravityPortals: v.originalIndexes,
               },
             };
           },
@@ -19764,6 +19825,7 @@ var version = "v1.21.0";
               springs: a("springs"),
               portals: a("portals"),
               collectibles: a("collectibles"),
+              gravityPortals: a("gravityPortals"),
             };
           },
           layoutConsistentWithState: function (e, t) {
@@ -19789,6 +19851,7 @@ var version = "v1.21.0";
               springs: [...e.springs],
               portals: [...e.portals],
               collectibles: [...e.collectibles],
+              gravityPortals: [...e.gravityPortals],
             };
           },
         };
@@ -22425,23 +22488,44 @@ var version = "v1.21.0";
               ifConditional(
                 () => e.show,
                 () => [
-                  triggerableSpriteSheet.Single(
-                    {
-                      fileName: `images/themes/${t.theme || "world2"}/block-explosion.png`,
-                      columns: 3,
-                      rows: 2,
-                      frameRate: 3,
-                      width: 250 / 3,
-                      height: 250 / 3,
-                      paused: t.paused,
-                      df: t.df,
-                      onEnd: () => {
-                        e.show = false;
-                      },
-                    },
-                    (e) => {
-                      ((e.paused = t.paused), (e.df = t.df));
-                    },
+                  conditional(
+                    () => t.theme === "world2" || t.theme === "punch",
+                    () => [
+                      triggerableSpriteSheet.Single(
+                        {
+                          fileName: `images/themes/${t.theme || "world2"}/block-explosion.png`,
+                          columns: 3,
+                          rows: 2,
+                          frameRate: 3,
+                          width: 250 / 3,
+                          height: 250 / 3,
+                          paused: t.paused,
+                          df: t.df,
+                          onEnd: () => {
+                            e.show = false;
+                          },
+                        },
+                        (e) => {
+                          ((e.paused = t.paused), (e.df = t.df));
+                        },
+                      ),
+                    ],
+                    () => [
+                      Xa.Single(
+                        {
+                          justDestroyed: e.show,
+                          colour: "#0af167",
+                          bottomColour: "#00DE84",
+                          paused: t.paused,
+                        },
+                        (a) => {
+                          ((a.justDestroyed = e.show),
+                            (a.colour = "#0af167"),
+                            (a.bottomColour = "#00DE84"),
+                            (a.paused = t.paused));
+                        },
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -23085,23 +23169,44 @@ var version = "v1.21.0";
               ifConditional(
                 () => e.show,
                 () => [
-                  triggerableSpriteSheet.Single(
-                    {
-                      fileName: `images/themes/${t.theme == "classic" ? "classic" : "world2"}/spike-explosion.png`,
-                      columns: 3,
-                      rows: 2,
-                      frameRate: 3,
-                      width: 80,
-                      height: 80,
-                      paused: t.paused,
-                      df: t.df,
-                      onEnd: () => {
-                        e.show = false;
-                      },
-                    },
-                    (e) => {
-                      ((e.paused = t.paused), (e.df = t.df));
-                    },
+                  conditional(
+                    () => t.theme === "world2" || t.theme === "punch",
+                    () => [
+                      triggerableSpriteSheet.Single(
+                        {
+                          fileName: `images/themes/${t.theme == "classic" ? "classic" : "world2"}/spike-explosion.png`,
+                          columns: 3,
+                          rows: 2,
+                          frameRate: 3,
+                          width: 80,
+                          height: 80,
+                          paused: t.paused,
+                          df: t.df,
+                          onEnd: () => {
+                            e.show = false;
+                          },
+                        },
+                        (e) => {
+                          ((e.paused = t.paused), (e.df = t.df));
+                        },
+                      ),
+                    ],
+                    () => [
+                      Xa.Single(
+                        {
+                          justDestroyed: e.show,
+                          colour: "#FF1E2B",
+                          bottomColour: "#A00E2A",
+                          paused: t.paused,
+                        },
+                        (a) => {
+                          ((a.justDestroyed = e.show),
+                            (a.colour = "#FF1E2B"),
+                            (a.bottomColour = "#A00E2A"),
+                            (a.paused = t.paused));
+                        },
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -32518,6 +32623,8 @@ var version = "v1.21.0";
               `images/themes/${e.objects.spike}/spike.png`,
               `images/themes/${e.objects.switch}/switch-platform.png`,
               `images/themes/${e.objects.switch}/switch-button.png`,
+              "images/themes/geometrydash/portal-gravity-yellow.png",
+              "images/themes/geometrydash/portal-gravity-blue.png",
               "images/themes/world1/block.png",
               "images/themes/world2/block.png",
               "images/themes/world3/block.png",
@@ -32682,7 +32789,10 @@ var version = "v1.21.0";
               "images/themes/world2/enemy-walker-helmet.png",
               "images/themes/world2/enemy-walker.png",
               "images/themes/world2/enemy-walker-stomped.png",
+              "images/themes/world2/enemy-jumper.png",
+              "images/themes/world2/enemy-jumper-stomped.png",
               "images/themes/world2/enemy-explosion.png",
+              "images/themes/world2/deltarune-impact.png"
             ],
             mainMenuImages: [
               "images/mainMenu/appleid_button.png",
@@ -33692,23 +33802,47 @@ var version = "v1.21.0";
               ifConditional(
                 () => e.show,
                 () => [
-                  triggerableSpriteSheet.Single(
-                    {
-                      fileName: `images/themes/${t.theme == "world1" ? "world1" : t.theme == "classic" ? "classic" : "world2"}/spike-explosion.png`,
-                      columns: 3,
-                      rows: 2,
-                      frameRate: 3,
-                      width: 80,
-                      height: 80,
-                      paused: t.paused,
-                      df: t.df,
-                      onEnd: () => {
-                        e.show = false;
-                      },
+                  conditional(
+                    () => {
+                      const baseTheme = (t.theme || "").split("/")[0];
+                      return baseTheme === "world2" || baseTheme === "punch";
                     },
-                    (e) => {
-                      ((e.paused = t.paused), (e.df = t.df));
-                    },
+                    () => [
+                      triggerableSpriteSheet.Single(
+                        {
+                          fileName: `images/themes/${t.theme == "world1" ? "world1" : t.theme == "classic" ? "classic" : "world2"}/spike-explosion.png`,
+                          columns: 3,
+                          rows: 2,
+                          frameRate: 3,
+                          width: 80,
+                          height: 80,
+                          paused: t.paused,
+                          df: t.df,
+                          onEnd: () => {
+                            e.show = false;
+                          },
+                        },
+                        (e) => {
+                          ((e.paused = t.paused), (e.df = t.df));
+                        },
+                      ),
+                    ],
+                    () => [
+                      Xa.Single(
+                        {
+                          justDestroyed: e.show,
+                          colour: "#FF1E2B",
+                          bottomColour: "#A00E2A",
+                          paused: t.paused,
+                        },
+                        (a) => {
+                          ((a.justDestroyed = e.show),
+                            (a.colour = "#FF1E2B"),
+                            (a.bottomColour = "#A00E2A"),
+                            (a.paused = t.paused));
+                        },
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -34332,13 +34466,13 @@ var version = "v1.21.0";
           ro = 3 * G.jumpDistance,
           lo = { ref: false },
           co = { ref: 0 };
-        function uo(e, t, a, i, n, s, o, r, l, c, bottom) {
+        function uo(e, t, a, i, n, s, o, r, l, c, bottom, playerGradY, initGrad, gravity, playerJustJumped) {
           if (a.destroyed && a.destroyed?.by == "gun") {
             return a;
           }
           const d = be.rectTouchesRect(t),
             u = c * (l / 5),
-            h = c * l,
+            h = "walkerJumper" === t.kind ? c * (a.speedY || 0) : c * l,
             p = t.x + a.direction * u,
             g = t.y - h;
           let m = null,
@@ -34583,15 +34717,31 @@ var version = "v1.21.0";
             }
           }
           const E = o[r[i]].y;
+          let nextSpeedY = state.speedY || 0;
+
+          if ("walkerJumper" === t.kind) {
+            if (null !== edge && nextSpeedY >= 0) {
+              nextSpeedY = playerJustJumped ? -G.initGrad(initGrad) : 0;
+            } else {
+              nextSpeedY = Math.min(nextSpeedY - G.incGrad(gravity) * df, 30);
+            }
+          } else {
+            nextSpeedY =
+              null !== edge
+                ? 0
+                : Math.min((state.speedY || 0) - G.incGrad(gravity) * df, 30);
+          }
+
           if (ho(state, e))
             return Object.assign(Object.assign({}, state), {
               offsetY: null === edge ? state.offsetY - h : edge - E,
               direction: newDirection,
+              speedY: nextSpeedY,
             });
           for (const { object: i } of [
             ...s,
             ...(bottom || []).map((x) => ({ index: 0, object: x })),
-          ])
+          ]) {
             if ("saw" === i?.type && i?.shape === "bar") {
               if (
                 be.hitObject(
@@ -34608,10 +34758,12 @@ var version = "v1.21.0";
                   destroyed: { frame: e, x: t.x, y: t.y, by: "object" },
                 });
               }
-            } else if ("enemy" !== i?.type && d(i))
+            } else if ("enemy" !== i?.type && d(i)) {
               return Object.assign(Object.assign({}, state), {
                 destroyed: { frame: e, x: t.x, y: t.y, by: "object" },
               });
+            }
+          }
           return y
             ? Object.assign(Object.assign({}, state), {
                 destroyed: { frame: e, x: newX, y: newY, by: "object" },
@@ -34621,10 +34773,7 @@ var version = "v1.21.0";
                 offsetX: state.offsetX + newDirection * u,
                 offsetY: null === edge ? state.offsetY - h : edge - E,
                 direction: newDirection,
-                speedY:
-                  null === edge
-                    ? Math.min(state.speedY + l * (0.4 / 4.875), df * l * 2) * df
-                    : 0,
+                speedY: nextSpeedY,
               });
         }
 
@@ -35207,6 +35356,37 @@ var version = "v1.21.0";
                               ),
                             ];
                           }
+                          case "walkerJumper": {
+                            const t = e.enemy.giant ? 175 : 175 / 3,
+                              a = e.enemy.giant ? 110 : 110 / 3;
+                            return [
+                              loopingSpriteSheet.Single(
+                                {
+                                  fileName:
+                                    "images/themes/world2/enemy-jumper.png",
+                                  columns: 4,
+                                  rows: 2,
+                                  frameRate: 6,
+                                  width: t,
+                                  height: a,
+                                  frame: e.frame || 7,
+                                },
+                                (t) => {
+                                  ((t.x = e.enemy.x),
+                                    (t.y = getBlockFallY(
+                                      e.enemy.x,
+                                      e.enemy.y,
+                                      e.inGame && e.inGame.playerX,
+                                      e.inGame && e.inGame.fallTypes,
+                                      e.inGame && e.inGame.playerDir,
+                                    )),
+                                    (t.frame = e.frame || 7),
+                                    (t.scaleX =
+                                      e.enemyDir || e.enemy.enemyDir || -1));
+                                },
+                              ),
+                            ];
+                          }
                           case "walkerHelmet": {
                             const t = e.enemy.giant ? 165 : 55,
                               a = e.enemy.giant ? 145 : 145 / 3;
@@ -35486,27 +35666,125 @@ var version = "v1.21.0";
                 const { settings: e } = a(Se);
                 Ga("audio/levels/enemy/explosion.wav", t, e, 0);
               }
-              return { show: e.justDestroyed };
+              return {
+                show: e.justDestroyed,
+                offsetY: 0,
+                velY: 6.5,
+                timer: 0,
+              };
+            },
+            loop({ state: e, props: t }) {
+              if (!e.show || t.paused) return;
+              const a = t.df || 1;
+              e.offsetY += e.velY * a;
+              e.velY -= 0.45 * a;
+              e.timer += a;
+              if (e.timer > 120) {
+                e.show = false;
+              }
             },
             render({ state: e, props: t }) {
-              const a = t.giant ? 300 : 100;
+              const a = t.giant ? 140 : 60;
+              const s = t.enemy?.kind || "walker";
+              const r = t.giant;
+              const i = t.enemyDir || t.enemy?.enemyDir || -1;
+
+              let o = {
+                fileName: "images/themes/world2/enemy-walker.png",
+                columns: 4,
+                rows: 2,
+                width: r ? 175 : 175 / 3,
+                height: r ? 110 : 110 / 3,
+                isSheet: true,
+              };
+
+              if (s === "walkerJumper") {
+                o = {
+                  fileName: "images/themes/world2/enemy-jumper.png",
+                  columns: 4,
+                  rows: 2,
+                  width: r ? 175 : 175 / 3,
+                  height: r ? 110 : 110 / 3,
+                  isSheet: true,
+                };
+              } else if (s === "walkerHelmet") {
+                o = {
+                  fileName: "images/themes/world2/enemy-walker-helmet.png",
+                  columns: 4,
+                  rows: 2,
+                  width: r ? 165 : 55,
+                  height: r ? 145 : 145 / 3,
+                  isSheet: true,
+                };
+              } else if (s === "shooter") {
+                o = {
+                  fileName: "images/themes/world2/enemy-shooter.png",
+                  columns: 2,
+                  rows: 2,
+                  width: 205 / 3,
+                  height: 115 / 3,
+                  isSheet: true,
+                };
+              } else if (s === "bomb") {
+                o = {
+                  fileName: "images/level/boss2/bomb.png",
+                  width: t.enemy?.width || 30,
+                  height: t.enemy?.height || 30,
+                  isSheet: false,
+                };
+              }
+
               return [
                 ifConditional(
                   () => e.show,
                   () => [
+                    o.isSheet
+                      ? loopingSpriteSheet.Single(
+                          {
+                            fileName: o.fileName,
+                            columns: o.columns,
+                            rows: o.rows,
+                            frameRate: 6,
+                            width: o.width,
+                            height: o.height,
+                            frame: 0,
+                            y: e.offsetY,
+                            scaleX: i,
+                            scaleY: -1,
+                          },
+                          (t) => {
+                            ((t.y = e.offsetY),
+                              (t.scaleX = i),
+                              (t.scaleY = -1));
+                          },
+                        )
+                      : y(
+                          {
+                            fileName: o.fileName,
+                            width: o.width,
+                            height: o.height,
+                            y: e.offsetY,
+                            scaleX: -i,
+                            scaleY: -1,
+                          },
+                          (t) => {
+                            ((t.y = e.offsetY),
+                              (t.scaleX = -i),
+                              (t.scaleY = -1));
+                          },
+                        ),
                     triggerableSpriteSheet.Single(
                       {
-                        fileName: "images/themes/world2/enemy-explosion.png",
+                        fileName: "images/themes/world2/deltarune-impact.png",
                         columns: 4,
-                        rows: 2,
-                        frameRate: t.frameRate || 3,
+                        rows: 1,
+                        frameRate: t.frameRate || 2,
                         width: a,
                         height: a,
+                        y: 0,
                         paused: t.paused,
                         df: t.df,
-                        onEnd: () => {
-                          e.show = false;
-                        },
+                        hideOnEnd: true,
                       },
                       (e) => {
                         ((e.paused = t.paused), (e.df = t.df));
@@ -38627,6 +38905,36 @@ var version = "v1.21.0";
               ),
             ],
           }),
+          GravityPortalSprite = makeSprite({
+            render: ({ props: e }) => [
+              onChange(
+                () => e.gravityPortal.polarity,
+                () => [
+                  y(
+                    {
+                      fileName: `images/themes/geometrydash/portal-gravity-${e.gravityPortal.polarity}.png`,
+                      width: 45,
+                      height: 90,
+                    },
+                    (t) => {
+                      t.x = e.gravityPortal.x;
+                      t.y = getBlockFallY(
+                        e.gravityPortal.x,
+                        e.gravityPortal.y,
+                        e.inGame && e.inGame.playerX,
+                        e.inGame && e.inGame.fallTypes,
+                        e.inGame && e.inGame.playerDir,
+                      );
+                      t.rotation =
+                        "right" === e.gravityPortal.direction ? 180 :
+                        "up" === e.gravityPortal.direction ? 90 :
+                        "down" === e.gravityPortal.direction ? 270 : 0;
+                    },
+                  ),
+                ],
+              ),
+            ],
+          }),
           Zo = (e) => e.replace(/([a-z])([A-Z])/g, "$1 $2").toLocaleUpperCase(),
           er = makeSprite({
             init: () => ({ hitCount: 0 }),
@@ -38971,7 +39279,8 @@ var version = "v1.21.0";
                 y = $.newSpring(),
                 q = $.newSwitchBlock(),
                 switchSpike = $.newSwitchSpike(),
-                E = $.newPortal();
+                E = $.newPortal(),
+                v = $.newGravityPortal();
               return {
                 objects: [
                   {
@@ -39181,6 +39490,12 @@ var version = "v1.21.0";
                       spineContext: getContext(Ws),
                     }),
                     unlocked: e.includes("portals"),
+                  },
+                  {
+                    name: localize("Gravity Portal"),
+                    object: v,
+                    iconName: "images/editor/objects/portal.png",
+                    unlocked: true,
                   },
                   {
                     name: localize(Zo(c.type)),
@@ -40094,6 +40409,120 @@ var version = "v1.21.0";
                           name: String(t.pairId),
                           selected: true,
                           onPress: () => null,
+                        },
+                      ],
+                    },
+                  ];
+                })(e, t, i);
+              case "gravityPortal":
+                return (function (e, t, a) {
+                  const i = (e, t, i, index) => {
+                    const n = Ca.removeObject(t, "gravityPortals", index);
+                    return (
+                      Da.moveObjectUntilCanPlace(
+                        n,
+                        Object.assign(Object.assign({}, e), { direction: i }),
+                      ) || null
+                    );
+                  };
+                  return [
+                    {
+                      name: "Polarity",
+                      options: [
+                        {
+                          name: "Yellow",
+                          selected: "yellow" === t.polarity,
+                          onPress: () => {
+                            a.map((j) => {
+                              e({
+                                type: "setProperty",
+                                array: "gravityPortals",
+                                index: j,
+                                set: (e) =>
+                                  Object.assign(Object.assign({}, e), {
+                                    polarity: "yellow",
+                                  }),
+                              });
+                            });
+                          },
+                        },
+                        {
+                          name: "Blue",
+                          selected: "blue" === t.polarity,
+                          onPress: () => {
+                            a.map((j) => {
+                              e({
+                                type: "setProperty",
+                                array: "gravityPortals",
+                                index: j,
+                                set: (e) =>
+                                  Object.assign(Object.assign({}, e), {
+                                    polarity: "blue",
+                                  }),
+                              });
+                            });
+                          },
+                        },
+                      ],
+                    },
+                    {
+                      name: "Direction",
+                      options: [
+                        {
+                          name: "Left",
+                          selected: "left" === t.direction,
+                          onPress: () => {
+                            a.map((j) => {
+                              e({
+                                type: "setProperty",
+                                array: "gravityPortals",
+                                index: j,
+                                set: (e, t) => i(e, t, "left", j),
+                              });
+                            });
+                          },
+                        },
+                        {
+                          name: "Down",
+                          selected: "down" === t.direction,
+                          onPress: () => {
+                            a.map((j) => {
+                              e({
+                                type: "setProperty",
+                                array: "gravityPortals",
+                                index: j,
+                                set: (e, t) => i(e, t, "down", j),
+                              });
+                            });
+                          },
+                        },
+                        {
+                          name: "Right",
+                          selected: "right" === t.direction,
+                          onPress: () => {
+                            a.map((j) => {
+                              e({
+                                type: "setProperty",
+                                array: "gravityPortals",
+                                index: j,
+                                set: (e, t) => i(e, t, "right", j),
+                              });
+                            });
+                          },
+                        },
+                        {
+                          name: "Up",
+                          selected: "up" === t.direction,
+                          onPress: () => {
+                            a.map((j) => {
+                              e({
+                                type: "setProperty",
+                                array: "gravityPortals",
+                                index: j,
+                                set: (e, t) => i(e, t, "up", j),
+                              });
+                            });
+                          },
                         },
                       ],
                     },
@@ -45480,6 +45909,18 @@ var version = "v1.21.0";
                     scale: propsScale,
                   }),
                 ),
+                ...h.gravityPortals.map((e, t) =>
+                  GravityPortalSprite.Single({
+                    id: `GravityPortal-${t}`,
+                    gravityPortal: e,
+                    isEditor: true,
+                    justHit: false,
+                    rotation:
+                      "right" === e.direction ? 180 :
+                      "up" === e.direction ? 90 :
+                      "down" === e.direction ? 270 : 0,
+                  }),
+                ),
                 ...h.collectibles.map((e, t) =>
                   qo.Single({
                     id: `Collectible-${t}`,
@@ -45802,6 +46243,15 @@ var version = "v1.21.0";
                     paused: paused,
                     scale: scale,
                   });
+                case "gravityPortal":
+                  return GravityPortalSprite.Single({
+                    id: `PlacingGravityPortal-${a}`,
+                    gravityPortal: e,
+                    rotation:
+                      "right" === e.direction ? 180 :
+                      "up" === e.direction ? 90 :
+                      "down" === e.direction ? 270 : 0,
+                  });
               }
             })(),
             r,
@@ -45939,6 +46389,7 @@ var version = "v1.21.0";
                   gravity: 1,
                   dashing: false,
                   isGravity: false,
+                  ReversedGravity: false,
                   fallTypes: [null, null],
                   flyingAnchor: null,
                   boosterDebug: {
@@ -46034,6 +46485,7 @@ var version = "v1.21.0";
               gravity: e.gravity,
               dashing: e.dashing,
               isGravity: e.isGravity,
+              ReversedGravity: e.ReversedGravity,
               fallTypes: [e.fallTypes[0], e.fallTypes[1]],
               flyingAnchor: e.flyingAnchor,
               boosterDebug: e.boosterDebug && {
@@ -46940,7 +47392,7 @@ var version = "v1.21.0";
                         (isDown = false),
                         (U.justDownInputTimer = 0)),
                       null == v || v.useUpPowerup("jetpack")));
-                } else if (U.gravity < 0) {
+                } else if (U.gravity < 0 && !U.ReversedGravity) {
                   if ((U.gravityHitObject || U.dashing) && e) {
                     U.dashing = false;
                     U.gravity = 1;
@@ -46970,7 +47422,8 @@ var version = "v1.21.0";
                       (skating
                         ? (U.skateboardJumpCharge += df)
                         : (
-                          (U.playerGradY = G.initGrad(V)),
+                          (U.playerGradY = G.initGrad(V) * U.gravity),
+                          (U.gravityHitObject = null),
                           (U.jumping = true),
                           (U.boosterDebug && (U.boosterDebug.jumpIndicators.push({ x: U.playerX, y: U.playerY }))),
                           (U.jumpSwitch.on = !U.jumpSwitch.on),
@@ -47029,7 +47482,7 @@ var version = "v1.21.0";
                         null == v || v.scoreMultiplier(U.score.multiplier)));
                   }
                 } else U.playerRot = 0;
-              else if (U.isGravity)
+              else if (U.isGravity && !U.ReversedGravity)
                 U.playerRot % 90 > 89 || U.playerRot % 90 < 1
                   ? (U.playerRot = et.closestFlatAngle(U.playerRot))
                   : (U.playerRot +=
@@ -47037,7 +47490,7 @@ var version = "v1.21.0";
               else
                 (J && !U.dashing) ||
                   ((U.playerRot +=
-                    ((90 * U.playerDir * df) / C) *
+                    ((180 * U.playerDir * df) / C) *
                     U.gravity *
                     (U.dashing ? 3 : 1)),
                   U.playerRot < 0
@@ -47502,6 +47955,22 @@ var version = "v1.21.0";
                   K,
                 )),
                 null == v || v.hitPortal()));
+
+            const gpIdx = inViewLayout.gravityPortals.findIndex((gp) => Z(gp));
+            if (-1 !== gpIdx) {
+              const gp = inViewLayout.gravityPortals[gpIdx];
+              const wantReversed = gp.polarity === "yellow";
+              if (U.ReversedGravity !== wantReversed) {
+                U.ReversedGravity = wantReversed;
+                U.gravity = wantReversed ? -1 : 1;
+                U.isGravity = false;
+                U.dashing = false;
+                U.jumping = true;
+                U.playerGradY = B.clamp2(-G.initGrad(V) * 0.6, G.initGrad(V) * 0.6, U.playerGradY);
+                U.gravityHitObject = null;
+                null == v || v.hitPortal();
+              }
+            }
             const re = inViewLayout.powerups.findIndex((e, t) => {
               return (
                 (!inViewLayoutState.powerups[t].wasPickedUp ||
@@ -47641,52 +48110,82 @@ var version = "v1.21.0";
                 ? U.gravityHitObject || ce.hitObject
                 : null;
             if (U.gravity < 0 && Math.abs(U.playerGradY) < 2) {
-              U.crashed =
-                U.crashed ||
-                rl(
+              if (U.ReversedGravity) {
+                // Check if ceiling directly above the player ended (walked off ledge)
+                const stillTouchingCeiling = rl(
                   le,
                   fullLayoutStateIndexes,
                   U.playerX,
-                  U.playerY,
-                  U.playerGradY,
+                  U.playerY + 7.5 * U.playerScale,
+                  0,
                   J,
                   U.playerScaleX,
                   U.playerScaleY,
                   U.dashing ? 0 : U.playerRot,
                   U.playerDir,
-                  U.crashed,
-                  Q,
+                  false,
+                  null,
                   skating,
                   U.switchBlockSpikes,
-                  1,
+                  -1,
                   null,
                   U.playerPowerups.some((e) => e.item === "ghost"),
-                ).crashed;
-              if (
-                !rl(
-                  le,
-                  fullLayoutStateIndexes,
-                  U.playerX,
-                  U.playerY + 7.5,
-                  U.playerGradY,
-                  J,
-                  U.playerScaleX,
-                  U.playerScaleY,
-                  U.dashing ? 0 : U.playerRot,
-                  U.playerDir,
-                  U.crashed,
-                  Q,
-                  skating,
-                  U.switchBlockSpikes,
-                  1,
-                  null,
-                  U.playerPowerups.some((e) => e.item === "ghost"),
-                ).crashed
-              ) {
-                U.jumping = true;
-                U.gravity = 1;
-                U.isGravity = false;
-                U.playerGradY = -1;
+                ).hitObject;
+                if (!stillTouchingCeiling) {
+                  U.gravityHitObject = null;
+                  ce.hitObject = null;
+                  Q = null;
+                  U.jumping = true;
+                  U.playerGradY = 1; // Start falling upward
+                }
+              } else {
+                U.crashed =
+                  U.crashed ||
+                  rl(
+                    le,
+                    fullLayoutStateIndexes,
+                    U.playerX,
+                    U.playerY,
+                    U.playerGradY,
+                    J,
+                    U.playerScaleX,
+                    U.playerScaleY,
+                    U.dashing ? 0 : U.playerRot,
+                    U.playerDir,
+                    U.crashed,
+                    Q,
+                    skating,
+                    U.switchBlockSpikes,
+                    1,
+                    null,
+                    U.playerPowerups.some((e) => e.item === "ghost"),
+                  ).crashed;
+                if (
+                  !rl(
+                    le,
+                    fullLayoutStateIndexes,
+                    U.playerX,
+                    U.playerY + 7.5,
+                    U.playerGradY,
+                    J,
+                    U.playerScaleX,
+                    U.playerScaleY,
+                    U.dashing ? 0 : U.playerRot,
+                    U.playerDir,
+                    U.crashed,
+                    Q,
+                    skating,
+                    U.switchBlockSpikes,
+                    1,
+                    null,
+                    U.playerPowerups.some((e) => e.item === "ghost"),
+                  ).crashed
+                ) {
+                  U.jumping = true;
+                  U.gravity = 1;
+                  U.isGravity = false;
+                  U.playerGradY = -1;
+                }
               }
             }
             U.gravityHitObject = U.gravity > 0 ? null : ce.hitObject;
@@ -47746,7 +48245,10 @@ var version = "v1.21.0";
                 (Math.abs(U.playerGradY) > w &&
                   (L.landTimer = et.landTimerLimit),
                 U.flyingAnchor === null &&
-                  (U.jumping = U.gravity > 0 ? isDown && !skating : false),
+                  (U.jumping =
+                    U.gravity > 0 || U.ReversedGravity
+                      ? isDown && !skating
+                      : false),
                 (U.playerY = Q),
                 (U.playerGradY = 0),
                 U.jumping &&
@@ -47766,12 +48268,13 @@ var version = "v1.21.0";
                   Z(t) && (U.crashed = true);
                 }
                 null == v || v.jump(false);
+                U.gravityHitObject = null;
                 const { y: t, gradY: a } = G.stepY(
                   U.playerY,
                   G.initGrad(V),
                   j,
                   e,
-                  1,
+                  U.gravity,
                 );
                 ((U.playerY = t),
                 (U.boosterDebug && (U.boosterDebug.jumpIndicators.push({x: U.playerX, y: Q}))),
@@ -48452,6 +48955,20 @@ var version = "v1.21.0";
                 author: "Bossfight",
                 fileName: "audio/tracks/bossfight-milky-ways.mp3",
                 bpm: 183,
+                isBonusSong: false,
+              },
+              endgame: {
+                name: "Endgame",
+                author: "Waterflame",
+                fileName: "audio/tracks/waterflame-endgame.mp3",
+                bpm: 123,
+                isBonusSong: false,
+              },
+              nostalgia: {
+                name: "Nostalgia (A TIG2A Original)",
+                author: "Outline Gamer",
+                fileName: "audio/tracks/outline-gamer-nostalgia.mp3",
+                bpm: 120,
                 isBonusSong: false,
               },
               darkSheep: {
@@ -52577,6 +53094,7 @@ var version = "v1.21.0";
             e[(e.Bomb = 3)] = "Bomb";
             e[(e.Minion = 4)] = "Minion";
             e[(e.Fireball = 5)] = "Fireball";
+            e[(e.Jumper = 6)] = "Jumper";
           })(fd || (fd = {})),
           (function (e) {
             ((e[(e.Up = 0)] = "Up"), (e[(e.Right = 1)] = "Right"));
@@ -52683,6 +53201,8 @@ var version = "v1.21.0";
             e[(e.Memories = 59)] = "Memories";
             e[(e.Essence = 60)] = "Essence";
             e[(e.Snowdown = 61)] = "Snowdown";
+            e[(e.Endgame = 62)] = "Endgame";
+            e[(e.Nostalgia = 63)] = "Nostalgia";
             // you know what? I'm not gonna put songs here. This variable (Rd) isn't even used anywhere.
           })(Rd || (Rd = {})),
           (function (e) {
@@ -52820,6 +53340,8 @@ var version = "v1.21.0";
             e[(e.Essence = 70)] = "Essence";
             e[(e.Memories = 71)] = "Memories";
             e[(e.Snowdown = 72)] = "Snowdown";
+            e[(e.Endgame = 73)] = "Endgame";
+            e[(e.Nostalgia = 74)] = "Nostalgia";
           })(Nd || (Nd = {})),
           (function (e) {
             ((e[(e.World1 = 0)] = "World1"),
@@ -52972,17 +53494,17 @@ var version = "v1.21.0";
                     Gc([
                       fc,
                       fc,
-                      nd.enum6,
+                      nd.enum7,
                       nd.enum2,
                       nd.enum3,
                       nd.enum2,
                       nd.enum2,
                     ]),
-                    Gc([fc, fc, nd.enum6, nd.enum2, nd.enum2, nd.enum3]),
-                    Gc([fc, fc, nd.enum6, nd.enum2, nd.enum2]),
-                    Gc([fc, fc, nd.enum6, nd.enum2, nd.enum2]),
-                    Gc([fc, fc, nd.enum6, nd.enum2]),
-                    Gc([fc, fc, nd.enum6, nd.enum2]),
+                    Gc([fc, fc, nd.enum7, nd.enum2, nd.enum2, nd.enum3]),
+                    Gc([fc, fc, nd.enum7, nd.enum2, nd.enum2]),
+                    Gc([fc, fc, nd.enum7, nd.enum2, nd.enum2]),
+                    Gc([fc, fc, nd.enum7, nd.enum2]),
+                    Gc([fc, fc, nd.enum7, nd.enum2]),
                   ]),
                 ),
                 Oc(
@@ -53003,6 +53525,7 @@ var version = "v1.21.0";
                 Oc(nd.tuple([fc, fc, nd.enum4, fc, nd.enum2])),
                 Oc(Gc([fc, fc, nd.enum2])),
                 Oc(Gc([fc, fc, nd.enum2, nd.enum3])),
+                Oc(Gc([fc, fc, nd.enum4, nd.enum2])),
               ]),
               nd.tuple([
                 Bc([Gc([mc, fc]), Gc([mc])]),
@@ -53124,17 +53647,17 @@ var version = "v1.21.0";
                     Gc([
                       fc,
                       fc,
-                      nd.enum6,
+                      nd.enum7,
                       nd.enum2,
                       nd.enum3,
                       nd.enum2,
                       nd.enum2,
                     ]),
-                    Gc([fc, fc, nd.enum6, nd.enum2, nd.enum2, nd.enum3]),
-                    Gc([fc, fc, nd.enum6, nd.enum2, nd.enum2]),
-                    Gc([fc, fc, nd.enum6, nd.enum2, nd.enum2]),
-                    Gc([fc, fc, nd.enum6, nd.enum2]),
-                    Gc([fc, fc, nd.enum6, nd.enum2]),
+                    Gc([fc, fc, nd.enum7, nd.enum2, nd.enum2, nd.enum3]),
+                    Gc([fc, fc, nd.enum7, nd.enum2, nd.enum2]),
+                    Gc([fc, fc, nd.enum7, nd.enum2, nd.enum2]),
+                    Gc([fc, fc, nd.enum7, nd.enum2]),
+                    Gc([fc, fc, nd.enum7, nd.enum2]),
                   ]),
                 ),
                 Oc(
@@ -53154,6 +53677,7 @@ var version = "v1.21.0";
                 Oc(Bc([Gc([fc, fc, nd.enum2, nd.enum2]), Gc([fc, fc, nd.enum2]), Gc([fc, fc])])),
                 Oc(nd.tuple([fc, fc, nd.enum4, fc, nd.enum2])),
                 Oc(Gc([fc, fc, nd.enum2])),
+                Oc(Gc([fc, fc, nd.enum4, nd.enum2])),
               ]),
             ]),
 
@@ -53229,6 +53753,7 @@ var version = "v1.21.0";
                     b,
                     S,
                     switchBlocks,
+                    gravityPortals,
                   ] = n,
                   I =
                     Vd[i] || {
@@ -53472,6 +53997,14 @@ var version = "v1.21.0";
                     ),
                     speedChanges: S.map(([e, t, a]) =>
                       $.newSpeedChange({ x: e, y: t, direction: tu[a] }),
+                    ),
+                    gravityPortals: (gravityPortals || []).map(([e, t, a, p]) =>
+                      $.newGravityPortal({
+                        x: e,
+                        y: t,
+                        direction: qd[a],
+                        polarity: p === 1 ? "blue" : "yellow",
+                      }),
                     ),
                   };
                 return {
@@ -53728,6 +54261,12 @@ var version = "v1.21.0";
                         ru(e.init == "blue", ou),
                         ru(e.trigger, zd),
                       ]),
+                    (i.gravityPortals || []).map((e) => [
+                      e.x,
+                      e.y,
+                      ru(e.direction, qd),
+                      e.polarity === "blue" ? 1 : 0,
+                    ]),
                   ],
                   B.roundTo(2)(s),
                 ];
@@ -53847,6 +54386,8 @@ var version = "v1.21.0";
             [Nd.Essence]: hl.songs.essence,
             [Nd.Memories]: hl.songs.memories,
             [Nd.Snowdown]: hl.songs.snowdown,
+            [Nd.Endgame]: hl.songs.endgame,
+            [Nd.Nostalgia]: hl.songs.nostalgia,
           },
           Hd = {
             [ld.Rot0]: 0,
@@ -53897,6 +54438,7 @@ var version = "v1.21.0";
             [fd.Bomb]: "bomb",
             [fd.Minion]: "minion",
             [fd.Fireball]: "fireball",
+            [fd.WalkerJumper]: "walkerKumper",
           },
           eu = {
             [wd.Movement]: "movement",
@@ -54209,6 +54751,7 @@ var version = "v1.21.0";
                 Object.assign(Object.assign({}, e), {
                   dashing: false,
                   isGravity: false,
+                  ReversedGravity: false,
                   bullets: e.bullets.map((bullet) => ({ ...bullet, frame: 0 })),
                 }),
               (e) =>
@@ -54316,6 +54859,7 @@ var version = "v1.21.0";
               gravity: fc,
               dashing: yc,
               isGravity: Bc([Hc, yc, hc]),
+              ReversedGravity: yc,
               fallTypes: Hc, //kc(Bc([hc, mc]), Bc([hc, mc]))
               flyingAnchor: Bc([fc, hc]),
               boosterDebug: Bc([kc({ autopilot: Hc, jumpIndicators: Hc }), hc]),
@@ -57989,7 +58533,7 @@ var version = "v1.21.0";
               const o = rt(
                 e.layout.enemies.filter((e) => !e.giant).map((e) => e.kind),
               );
-              return (!o.includes("walker") && !o.includes("walkerHelmet")) ||
+              return (!o.includes("walker") && !o.includes("walkerHelmet") && !o.includes("walkerJumper")) ||
                 n.includes("walkingEnemy")
                 ? o.includes("shooter") && !n.includes("flyingEnemy")
                   ? "Flying enemy not unlocked"
@@ -63519,7 +64063,7 @@ var version = "v1.21.0";
                     (t) => {
                       ((t.rotation = e.playerRot),
                         (t.scaleX = e.playerScaleX * e.playerDir),
-                        (t.scaleY = e.playerScaleY));
+                        (t.scaleY = e.playerScaleY * (e.ReversedGravity ? -1 : 1)));
                     },
                   )
                 : To.Single(
@@ -63531,7 +64075,7 @@ var version = "v1.21.0";
                     (t) => {
                       ((t.rotation = e.playerRot),
                         (t.scaleX = e.playerScaleX * e.playerDir),
-                        (t.scaleY = e.playerScaleY),
+                        (t.scaleY = e.playerScaleY * (e.ReversedGravity ? -1 : 1)),
                         (t.skin = e.skin),
                         (t.landTimer = e.landTimer),
                         (t.isInfinite = e.isInfinite),
@@ -64187,6 +64731,7 @@ var version = "v1.21.0";
                     bgColor: t.bgColor,
                     flash: t.flash,
                     gravity: t.gravity,
+                    ReversedGravity: t.ReversedGravity,
                     dashing: t.dashing,
                     isGravity: t.isGravity,
                     cameraX: t.cameraX,
@@ -64199,6 +64744,7 @@ var version = "v1.21.0";
                   },
                   (e) => {
                     (
+                      (e.ReversedGravity = t.ReversedGravity),
                       (e.boosterDebug = t.boosterDebug),
                       (e.playerSpeedMultiplier = t.playerSpeedMultiplier),
                       (e.cameraX = t.cameraX),
@@ -64758,6 +65304,24 @@ var version = "v1.21.0";
                   key: (t, a) => e.layoutStateIndex.portals[a],
                   array: () => e.layout.portals,
                 }),
+                GravityPortalSprite.Array({
+                  props: (t) => ({
+                    gravityPortal: t,
+                    inGame: {
+                      playerX: e.playerX,
+                      fallTypes: e.fallTypes,
+                      playerDir: e.playerDir,
+                    },
+                  }),
+                  update: (t, a) => {
+                    t.gravityPortal = a;
+                    t.inGame.playerX = e.playerX;
+                    t.inGame.fallTypes = e.fallTypes;
+                    t.inGame.playerDir = e.playerDir;
+                  },
+                  key: (t, a) => e.layoutStateIndex.gravityPortals[a],
+                  array: () => e.layout.gravityPortals,
+                }),
                 Zs.Array({
                   props: (t, a) => ({
                     directionChange: t,
@@ -65255,6 +65819,7 @@ var version = "v1.21.0";
                                 playerScaleX: e.playerScaleX,
                                 playerScaleY: e.playerScaleY,
                                 playerScale: e.playerScale,
+                                ReversedGravity: e.ReversedGravity,
                                 onSkateboard: false,
                                 touchingPortals: e.touchingPortals,
                                 isFlying: e.playerPowerups.some(
@@ -65276,6 +65841,7 @@ var version = "v1.21.0";
                                   (t.playerScaleX = e.playerScaleX),
                                   (t.playerScale = e.playerScale),
                                   (t.playerScaleY = e.playerScaleY),
+                                  (t.ReversedGravity = e.ReversedGravity),
                                   (t.onSkateboard = i),
                                   (t.isInfinite = e.layout.properties.theme.id === "infinite"),
                                   (t.bgColor = e.bgColor),
@@ -65314,7 +65880,7 @@ var version = "v1.21.0";
                                     (t.y = e.playerY),
                                     (t.rotation = e.playerRot),
                                     (t.scaleX = e.playerScaleX * e.playerDir),
-                                    (t.scaleY = e.playerScaleY),
+                                    (t.scaleY = e.playerScaleY * (e.ReversedGravity ? -1 : 1)),
                                     (t.skin = e.playerSkin),
                                     (t.isInfinite = e.layout.properties.theme.id === "infinite"),
                                       (t.bgColor = e.bgColor),
@@ -69217,7 +69783,8 @@ var version = "v1.21.0";
                     fadeOutAttempts: Ml(t.mutValues.levelState.bossState),
                     bgColor: t.mutValues.levelState.bgColor,
                     flash: t.flash,
-                    gravity: t.gravity,
+                    gravity: t.mutValues.levelState.gravity,
+                    ReversedGravity: t.mutValues.levelState.ReversedGravity,
                     dashing: t.dashing,
                     isGravity: t.isGravity,
                     fallTypes: t.mutValues.levelState.fallTypes,
@@ -69328,7 +69895,8 @@ var version = "v1.21.0";
                       (a.cameraY = t.mutValues.levelState.cameraY),
                       (a.bgColor = t.mutValues.levelState.bgColor || "#00FFFF"),
                       (a.flash = t.mutValues.levelState.flash || 0),
-                      (a.gravity = t.mutValues.levelState.gravity || 0),
+                      (a.gravity = t.mutValues.levelState.gravity || 1),
+                      (a.ReversedGravity = t.mutValues.levelState.ReversedGravity),
                       (a.showAttempts = void 0 === e.editor),
                       (a.tutorial = t.tutorial),
                       (a.hidePlayer = Ll(
@@ -70157,6 +70725,7 @@ var version = "v1.21.0";
               springs: e.springs.filter(o),
               portals: e.portals.filter(o),
               collectibles: e.collectibles.filter(o),
+              gravityPortals: e.gravityPortals.filter(o),
             };
           },
           Mf = function (e, t, a, i) {
