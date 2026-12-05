@@ -48154,7 +48154,7 @@ var version = "v1.22.1";
                   ce.hitObject = null;
                   Q = null;
                   U.jumping = true;
-                  U.playerGradY = 1; // Start falling upward
+                  //U.playerGradY = 1; // Start falling upward
                 }
               } else {
                 U.crashed =
@@ -48296,7 +48296,7 @@ var version = "v1.22.1";
                 );
                 ((U.playerY = t),
                 (U.boosterDebug && (U.boosterDebug.jumpIndicators.push({x: U.playerX, y: Q}))),
-                  (U.playerGradY = a),
+                  (U.playerGradY = a * U.gravity),
                   
                   U.jumpSwitch.timeout <= 0 &&
                     ((U.jumpSwitch.on = !U.jumpSwitch.on),
