@@ -3,7 +3,7 @@ var game;
 var bgOnly = false,
   showcaseOnly = false;
 
-var version = "v1.23.0";
+var version = "v1.23.1";
 (() => {
   var e = {
       8465: (e, t, a) => {
@@ -18238,6 +18238,70 @@ var version = "v1.23.0";
               size: 67,
               author: "Rocky105",
               trail: ct({ topColour: "#6e5202", bottomColour: "#222324" })
+            },
+            pusheen: {
+              name: "Pusheen",
+              fileName: "pusheen",
+              size: 67,
+              author: "ML500",
+              trail: ct({ topColour: "#beafa9", bottomColour: "#674729" })
+            },
+            shybreadeater: {
+              name: "Shy Bread Eater",
+              fileName: "shybreadeater",
+              size: 67,
+              author: "NicoNicoNiGD",
+              trail: ct(),
+            },
+            boomkitty: {
+              name: "BoomKitty",
+              fileName: "boomkitty",
+              size: 67,
+              author: "Yoichi",
+              trail: ct({ topColour: "#dddddd", bottomColour: "#777777" })
+            },
+            haywire: {
+              name: "Haywire Speedster",
+              fileName: "haywire",
+              size: 67,
+              author: "Fcl39",
+              trail: ct({ topColour: "#dddddd", bottomColour: "#777777" })
+            },
+            slash: {
+              name: "Slash",
+              fileName: "slash",
+              size: 33,
+              trail: ct({ topColour: "#00b7ff", bottomColour: "#006eff" })
+            },
+            bambam: {
+              name: "Bambam",
+              fileName: "bambam",
+              size: 33,
+              trail: ct({ topColour: "#ff0000", bottomColour: "#940000" })
+            },
+            flubbo: {
+              name: "Flubbo",
+              fileName: "flubbo",
+              size: 33,
+              trail: ct({ topColour: "#3cff00", bottomColour: "#009425" })
+            },
+            grumpy: {
+              name: "Grumpy",
+              fileName: "grumpy",
+              size: 33,
+              trail: ct({ topColour: "#ff9900", bottomColour: "#854700" })
+            },
+            luigi: {
+              name: "Luigi",
+              fileName: "luigi",
+              size: 33,
+              trail: ct({ topColour: "#ffff00", bottomColour: "#929c00" })
+            },
+            pinkie: {
+              name: "Pinkie",
+              fileName: "pinkie",
+              size: 33,
+              trail: ct({ topColour: "#ff00ea", bottomColour: "#9c008f" })
             },
             blank: {
               name: "Blank",
