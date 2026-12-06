@@ -3,7 +3,7 @@ var game;
 var bgOnly = false,
   showcaseOnly = false;
 
-var version = "v1.23.1";
+var version = "v1.23.2";
 (() => {
   var e = {
       8465: (e, t, a) => {
@@ -32777,7 +32777,7 @@ var version = "v1.23.1";
               "images/themes/world2/jetpack/gauge.png",
               "images/themes/world2/jetpack/ground.png",
               "images/themes/world2/heart/active.png",
-              "images/themes/world2/heart/shooting.png",
+              "images/themes/world2/heart/ground.png",
               "images/themes/world2/enemy-shooter.png",
               "images/themes/world2/enemy-shooting.png",
               "images/level/boss2/thinBullet.png",
