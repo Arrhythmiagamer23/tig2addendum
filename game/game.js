@@ -3,7 +3,7 @@ var game;
 var bgOnly = false,
   showcaseOnly = false;
 
-var version = "v1.22.1";
+var version = "v1.23.0";
 (() => {
   var e = {
       8465: (e, t, a) => {
@@ -19364,6 +19364,13 @@ var version = "v1.22.1";
                 }),
               });
             },
+            updatePlatformer: function (e, t) {
+              return Object.assign(Object.assign({}, e), {
+                properties: Object.assign(Object.assign({}, e.properties), {
+                  platformerMode: t,
+                }),
+              });
+            },
             getAllObjects: Sa,
             getAllNearbyObjects: (e, t, a, i, n) => {
               const s = be.rectTouchesRect({
@@ -20073,9 +20080,9 @@ var version = "v1.22.1";
             }
             case "changeTheme":
               return {
-                layout: Ca.updateGround(
-                  Ca.updateTheme(t, e.theme),
-                  e.useGround,
+                layout: Ca.updatePlatformer(
+                  Ca.updateGround(Ca.updateTheme(t, e.theme), e.useGround),
+                  e.platformerMode,
                 ),
                 runHistory: a,
                 newAssets: e.theme.id !== t.properties.theme.id,
@@ -20121,6 +20128,7 @@ var version = "v1.22.1";
                 type: "undoChangeTheme",
                 theme: t.properties.theme,
                 useGround: t.properties.useGround,
+                platformerMode: t.properties.platformerMode,
               };
           }
         }
@@ -39201,9 +39209,11 @@ var version = "v1.22.1";
                       theme: e.theme,
                       themes: e.themes,
                       useGround: e.useGround,
+                      platformerMode: e.platformerMode,
                       isLoading: e.isLoading,
                       selectTheme: e.selectTheme,
                       toggleGround: e.toggleGround,
+                      togglePlatformer: e.togglePlatformer,
                       closeMenu: () => {
                         e.setMenuOpen("closed");
                       },
@@ -39670,6 +39680,19 @@ var version = "v1.22.1";
                     y: -20,
                     onPress: () => {
                       e.toggleGround();
+                    },
+                    strokeColor: Ye,
+                  }),
+                  Tm({
+                    id: "PlatformerCheckbox",
+                    text: localize("PLATFORMER"),
+                    fontSize: 10,
+                    selected: e.platformerMode,
+                    width: ar - 40,
+                    height: 30,
+                    y: -60,
+                    onPress: () => {
+                      e.togglePlatformer();
                     },
                     strokeColor: Ye,
                   }),
@@ -45292,6 +45315,7 @@ var version = "v1.22.1";
                 { inViewLayout: f, inViewLayoutAtTime: inViewLayoutAtTime } = e;
               const E = m.properties.theme,
                 usingGround = m.properties.useGround,
+                platformerMode = m.properties.togglePlatformer,
                 b =
                   selectedObjects.length > 0
                     ? m[selectedObjects[0].array][selectedObjects[0].index]
@@ -45448,6 +45472,14 @@ var version = "v1.22.1";
                   menuView: t.toolsMenuView,
                   theme: E,
                   useGround: usingGround,
+                  platformerMode: platformerMode,
+                  togglePlatformer: () => {
+                    h({
+                      type: "changeTheme",
+                      theme: E,
+                      platformerMode: !platformerMode,
+                    });
+                  },
                   toggleGround: (e) => {
                     h({
                       type: "changeTheme",
@@ -45465,6 +45497,7 @@ var version = "v1.22.1";
                       type: "changeTheme",
                       theme: e,
                       useGround: usingGround,
+                      platformerMode: platformerMode,
                     });
                   },
                 }),
@@ -46946,6 +46979,7 @@ var version = "v1.22.1";
             var t, a, i, n, s, o, r, l, c, d, u, h, p, g, m, f, y, E, b, S;
             const {
                 playerInput,
+                moveDir = 0,
                 level: _,
                 sfx: v,
                 onCrash,
@@ -47110,11 +47144,19 @@ var version = "v1.22.1";
               }
               return;
             }
+            const isPlatformer = !!inViewLayout.properties.platformerMode;
+            const activeDir = isPlatformer ? moveDir : U.playerDir;
+
+            if (isPlatformer && moveDir !== 0) {
+              U.playerDir = moveDir; // Face the direction being pressed
+            }
+
+            const prevPlayerX = U.playerX;
             U.playerX +=
               w *
               U.playerSpeedMultiplier *
               df *
-              U.playerDir *
+              activeDir *
               (skating ? 1.5 : 1);
             let J = false;
             U.playerUsingPowerup = false;
@@ -48116,6 +48158,33 @@ var version = "v1.22.1";
                 U.gravityHitObject,
                 U.playerPowerups.some((e) => e.item === "ghost"),
               );
+            if (isPlatformer && ce.crashed) {
+              // Re-test at prevPlayerX to verify the crash was purely from horizontal wall contact
+              const wallCheck = rl(
+                le,
+                fullLayoutStateIndexes,
+                prevPlayerX,
+                U.playerY,
+                U.playerGradY,
+                J,
+                U.playerScaleX,
+                U.playerScaleY,
+                0,
+                U.playerDir,
+                false,
+                Q,
+                skating,
+                U.switchBlockSpikes,
+                U.dashing ? 1 : U.gravity,
+                U.gravityHitObject,
+                U.playerPowerups.some((e) => e.item === "ghost"),
+              );
+              if (!wallCheck.crashed) {
+                U.playerX = prevPlayerX;
+                ce.crashed = false;
+                U.crashed = false;
+              }
+            }
             ((U.crashed =
               U.playerPowerups.some((e) => e.item === "spaceship") &&
               ce.hitObject &&
@@ -48154,7 +48223,7 @@ var version = "v1.22.1";
                   ce.hitObject = null;
                   Q = null;
                   U.jumping = true;
-                  U.playerGradY = 1; // Start falling upward
+                  //U.playerGradY = 1; // Start falling upward
                 }
               } else {
                 U.crashed =
@@ -48296,7 +48365,7 @@ var version = "v1.22.1";
                 );
                 ((U.playerY = t),
                 (U.boosterDebug && (U.boosterDebug.jumpIndicators.push({x: U.playerX, y: Q}))),
-                  (U.playerGradY = a),
+                  (U.playerGradY = a * U.gravity),
                   
                   U.jumpSwitch.timeout <= 0 &&
                     ((U.jumpSwitch.on = !U.jumpSwitch.on),
@@ -49008,6 +49077,13 @@ var version = "v1.22.1";
                 author: "meganeko & RoccoW",
                 fileName: "audio/tracks/meganeko-breathe.mp3",
                 bpm: 155,
+                isBonusSong: false,
+              },
+              hope: {
+                name: "Hope (Platformer Recommended)",
+                author: "Outline Gamer",
+                fileName: "audio/tracks/outline-gamer-hope.mp3",
+                bpm: 120,
                 isBonusSong: false,
               },
               criticalHitExtended: {
@@ -53221,6 +53297,7 @@ var version = "v1.22.1";
             e[(e.Snowdown = 61)] = "Snowdown";
             e[(e.Endgame = 62)] = "Endgame";
             e[(e.Nostalgia = 63)] = "Nostalgia";
+            e[(e.Hope = 64)] = "Hope";
             // you know what? I'm not gonna put songs here. This variable (Rd) isn't even used anywhere.
           })(Rd || (Rd = {})),
           (function (e) {
@@ -53360,6 +53437,7 @@ var version = "v1.22.1";
             e[(e.Snowdown = 72)] = "Snowdown";
             e[(e.Endgame = 73)] = "Endgame";
             e[(e.Nostalgia = 74)] = "Nostalgia";
+            e[(e.Hope = 75)] = "Hope";
           })(Nd || (Nd = {})),
           (function (e) {
             ((e[(e.World1 = 0)] = "World1"),
@@ -53393,7 +53471,7 @@ var version = "v1.22.1";
             Bc([Gc(mc, fc, mc, mc), fc]),
             Bc([
               nd.tuple([
-                Bc([Gc([mc, fc]), Gc([mc])]),
+                Bc([Gc([mc, fc, fc]), Gc([mc, fc]), Gc([mc])]),
                 Oc(
                   Bc([
                     Gc([fc, fc, _c(1), _c(0), nd.enum5]),
@@ -53546,7 +53624,7 @@ var version = "v1.22.1";
                 Oc(Gc([fc, fc, nd.enum4, nd.enum2])),
               ]),
               nd.tuple([
-                Bc([Gc([mc, fc]), Gc([mc])]),
+                Bc([Gc([mc, fc, fc]), Gc([mc, fc]), Gc([mc])]),
                 Oc(
                   Bc([
                     Gc([fc, fc, _c(1), _c(0), nd.enum5]),
@@ -53755,7 +53833,7 @@ var version = "v1.22.1";
               e.map((e) => {
                 const [t, a, i, n, s] = e,
                   [
-                    [o, useGround],
+                    [o, useGround, platformerMode],
                     r,
                     l,
                     c,
@@ -53788,6 +53866,7 @@ var version = "v1.22.1";
                       minY: { minYsByXDiv1000: [], minX: 0, minY: 0 },
                       theme: ca[Gd[v] || "world1"],
                       useGround: !!useGround,
+                      platformerMode: !!platformerMode,
                     },
                     blocks: r
                       .map(([e, t, a, g, s]) => {
@@ -54061,7 +54140,7 @@ var version = "v1.22.1";
                     ])[0],
                   ),
                   [
-                    i.properties.useGround ? [theme, 1] : [theme],
+                    [theme, i.properties.useGround ? 1 : 0, i.properties.platformerMode ? 1 : 0],
                     i.blocks
                       .filter((b) => {
                         return !b.init;
@@ -54406,6 +54485,7 @@ var version = "v1.22.1";
             [Nd.Snowdown]: hl.songs.snowdown,
             [Nd.Endgame]: hl.songs.endgame,
             [Nd.Nostalgia]: hl.songs.nostalgia,
+            [Nd.Hope]: hl.songs.hope,
           },
           Hd = {
             [ld.Rot0]: 0,
@@ -67786,6 +67866,57 @@ var version = "v1.22.1";
             l((i = i.apply(e, t || [])).next());
           });
         };
+        const platformerTouchButton = makeSprite({
+          init: () => ({ isPressed: false }),
+          loop({ state: e, getInputs: t, props: a }) {
+            const { x: s, y: o, pressed: r, points: pts } = t().pointer;
+            // Support multi-touch points if available, otherwise fallback to primary pointer
+            const activePoints =
+              Array.isArray(pts) && pts.length > 0
+                ? pts
+                : r
+                  ? [{ x: s, y: o }]
+                  : [];
+            const down = activePoints.some((p) =>
+              be.pointInBox2(a.x || 0, a.y || 0, a.width, a.height, p.x, p.y),
+            );
+            if (down !== e.isPressed) {
+              e.isPressed = down;
+              a.onPressChange(down);
+            }
+          },
+          render: ({ props: e, state: t }) => [
+            Io.Single(
+              {
+                width: e.width,
+                height: e.height,
+                raiseHeight: 5,
+                rad: 8,
+                isPressed: t.isPressed,
+                topColour: t.isPressed ? ke : Re,
+                bottomColour: ve,
+                stroke: { thickness: 2, colour: Me },
+                sprites: (yOffset) => [
+                  c(
+                    {
+                      font: { size: 18 },
+                      text: e.label,
+                      color: t.isPressed ? Ae : Be,
+                      y: yOffset - 1,
+                    },
+                    (txt) => {
+                      txt.color = t.isPressed ? Ae : Be;
+                    },
+                  ),
+                ],
+              },
+              (box) => {
+                box.isPressed = t.isPressed;
+                box.topColour = t.isPressed ? ke : Re;
+              },
+            ),
+          ],
+        });
         const gameplayOverlay = makeSprite({
             init: () => ({ boostersMenuOpen: false }),
             loop({ props: e, getInputs: t, device: a }) {
@@ -69251,6 +69382,7 @@ var version = "v1.22.1";
                       t.level.songStartSecs +
                       h.headphonesDelay,
                     overwrite: true,
+                    loop: Boolean(t.level.layout.properties.platformerMode),
                   }));
               const g = _r(t.level),
                 m = Ca.getInitFirstIndexes(),
@@ -69377,6 +69509,7 @@ var version = "v1.22.1";
                         i(Se).settings.headphonesDelay,
                       overwrite: true,
                       playbackRate: o.df,
+                      loop: Boolean(t.level.layout.properties.platformerMode),
                     }),
                       "autopilot" ===
                         (null === (s = o.booster) || void 0 === s
@@ -69396,7 +69529,7 @@ var version = "v1.22.1";
                       n.mutValues.levelState.crashed ||
                         e
                           .audio(t.level.song.fileName)
-                          .play({ overwrite: true, playbackRate: n.df }),
+                          .play({ overwrite: true, playbackRate: n.df, loop: Boolean(t.level.layout.properties.platformerMode) }),
                       null === n.booster
                         ? (n.booster = {
                             booster: i,
@@ -69631,6 +69764,12 @@ var version = "v1.22.1";
                 firstPowerup = t.mutValues.levelState.playerPowerups.filter(
                   (e) => e.item !== "playerStack",
                 )[0];
+
+              const isPlatformer = !!t.bigMutValues.inViewLayout.properties.platformerMode;
+              const moveLeft = f.keysDown.ArrowLeft || f.keysDown.a || t.touchLeft;
+              const moveRight = f.keysDown.ArrowRight || f.keysDown.d || t.touchRight;
+              const moveDir = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+
               if (
                 ((null === (d = props.online) || void 0 === d
                   ? void 0
@@ -69643,6 +69782,7 @@ var version = "v1.22.1";
                   bigMutValues: t.bigMutValues,
                   booster: t.booster && t.booster.booster,
                   playerInput: M || P,
+                  moveDir: moveDir,
                   level: E,
                   levelSpeeds: I,
                   df: _,
