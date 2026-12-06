@@ -36554,31 +36554,6 @@ var version = "v1.23.1";
                           },
                         ),
                       ];
-                    case "heart":
-                      return [
-                        loopingSpriteSheet.Single(
-                          {
-                            fileName: "images/themes/world2/heart/ground.png",
-                            columns: 3,
-                            rows: 2,
-                            frameRate: 6,
-                            width: 100 / 3,
-                            height: 100 / 3,
-                            frame: e.frame || 0,
-                          },
-                          (t) => {
-                            ((t.x = e.powerup.x),
-                              (t.y = getBlockFallY(
-                                e.powerup.x,
-                                e.powerup.y,
-                                e.inGame && e.inGame.playerX,
-                                e.inGame && e.inGame.fallTypes,
-                                e.inGame && e.inGame.playerDir,
-                              )),
-                              (t.frame = e.frame || 0));
-                          },
-                        ),
-                      ];
                     case "jetpack":
                       return [
                         loopingSpriteSheet.Single(
@@ -36764,24 +36739,6 @@ var version = "v1.23.1";
                             ((t.x = e.powerup.x),
                               (t.y = e.powerup.y),
                               (t.rotation = e.isUsing ? e.playerRot : 0));
-                          },
-                        ),
-                      ];
-                    case "heart":
-                      return [
-                        y(
-                          {
-                            fileName: "images/themes/world2/heart/active.png",
-                            width: 24,
-                            height: 24,
-                          },
-                          (t) => {
-                            const angle = ((e.frame || 0) * 0.12) % (Math.PI * 2);
-                            t.x = e.powerup.x + Math.cos(angle) * 28;
-                            t.y = e.powerup.y + Math.sin(angle) * 4;
-                            const depthScale = 0.85 + 0.25 * Math.sin(angle);
-                            t.scaleX = depthScale;
-                            t.scaleY = depthScale;
                           },
                         ),
                       ];
@@ -37069,22 +37026,6 @@ var version = "v1.23.1";
                           (t.y = e.powerup.y),
                           (t.rotation = e.playerRot * e.playerDir),
                           (t.df = e.df));
-                      },
-                    ),
-                  ];
-                case "heart":
-                  return [
-                    Xa.Single(
-                      {
-                        justDestroyed: true,
-                        colour: "#FF1E2B",
-                        bottomColour: "#A00E2A",
-                        paused: e.paused,
-                      },
-                      (t) => {
-                        t.x = e.powerup.x;
-                        t.y = e.powerup.y;
-                        t.paused = e.paused;
                       },
                     ),
                   ];
@@ -43863,23 +43804,6 @@ var version = "v1.23.1";
                         });
                       },
                     }),
-                    n.push({
-                      name: "Heart",
-                      selected: "heart" === t.item,
-                      onPress: () => {
-                        i.map((j) => {
-                          e({
-                            type: "setProperty",
-                            array: "powerups",
-                            index: j,
-                            set: (e) =>
-                              Object.assign(Object.assign({}, e), {
-                                item: "heart",
-                              }),
-                          });
-                        });
-                      },
-                    }),
                     /*n.push({
                         name: "Drill",
                         selected: "drill" === t.item,
@@ -46479,7 +46403,6 @@ var version = "v1.23.1";
                   playerDir: 1,
                   playerSpeedMultiplier: 1,
                   playerPowerups: [],
-                  invincibilityTimer: 0,
                   isCompatible: true,
                   playerBullets: [],
                   playerJetpackFuel: 0,
@@ -46548,7 +46471,6 @@ var version = "v1.23.1";
               playerDir: e.playerDir,
               playerSpeedMultiplier: e.playerSpeedMultiplier,
               playerPowerups: [...e.playerPowerups],
-              invincibilityTimer: e.invincibilityTimer,
               isCompatible: e.isCompatible,
               playerBullets: [...e.playerBullets],
               playerJetpackFuel: e.playerJetpackFuel,
@@ -53297,7 +53219,6 @@ var version = "v1.23.1";
             e[(e.Drill = 6)] = "Drill";
             e[(e.Ghost = 7)] = "Ghost";
             e[(e.Spaceship = 8)] = "Spaceship";
-            e[(e.Heart = 9)] = "Heart";
           })(Id || (Id = {})),
           (function (e) {
             ((e[(e.Movement = 0)] = "Movement"),
@@ -53417,7 +53338,6 @@ var version = "v1.23.1";
             e[(e.Drill = 6)] = "Drill";
             e[(e.Ghost = 7)] = "Ghost";
             e[(e.Spaceship = 8)] = "Spaceship";
-            e[(e.Heart = 9)] = "Heart";
           })(Cd || (Cd = {})),
           (function (e) {
             ((e[(e.Movement = 0)] = "Movement"),
@@ -54610,7 +54530,6 @@ var version = "v1.23.1";
             [Cd.Drill]: "drill",
             [Cd.Ghost]: "ghost",
             [Cd.Spaceship]: "spaceship",
-            [Cd.Heart]: "heart",
           },
           Zd = {
             [fd.Shooter]: "shooter",
@@ -54669,7 +54588,6 @@ var version = "v1.23.1";
                 _c("drill"),
                 _c("ghost"),
                 _c("spaceship"),
-                _c("heart"),
               ]),
             }),
             xc({ snapSize: lu }),
