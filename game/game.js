@@ -3,7 +3,7 @@ var game;
 var bgOnly = false,
   showcaseOnly = false;
 
-var version = "v1.23.2";
+var version = "v1.24.0";
 (() => {
   var e = {
       8465: (e, t, a) => {
@@ -18303,6 +18303,48 @@ var version = "v1.23.2";
               size: 33,
               trail: ct({ topColour: "#ff00ea", bottomColour: "#9c008f" })
             },
+            blueskii: {
+              name: "Blueskii",
+              fileName: "blueskii",
+              size: 45,
+              author: "Blueskii",
+              trail: ct({ topColour: "#c4c4c4", bottomColour: "#585858" })
+            },
+            gdyix: {
+              name: "O_GDyix",
+              fileName: "gdyix",
+              size: 45,
+              author: "KDSGeoDash",
+              trail: ct({ topColour: "#17f8a2", bottomColour: "#55a7eb" })
+            },
+            goofy: {
+              name: "Goofy",
+              fileName: "goofy",
+              size: 67,
+              author: "dielth",
+              trail: ct({ topColour: "#20f703", bottomColour: "#505050" })
+            },
+            cubeyplush: {
+              name: "GD Cube Plush",
+              fileName: "cubeyplush",
+              size: 45,
+              author: "Exetric",
+              trail: ct(),
+            },
+            ringmonitor: {
+              name: "Ring Monitor",
+              fileName: "ringmonitor",
+              size: 48,
+              author: "SonicTheCat2026",
+              trail: ct({ topColour: "#e6ff05", bottomColour: "#c48d18" })
+            },
+            potbor: {
+              name: "Potbor",
+              fileName: "potbor",
+              size: 67,
+              author: "AsRenCL",
+              trail: ct({ topColour: "#ffa805", bottomColour: "#009600" })
+            },
             blank: {
               name: "Blank",
               fileName: "blank",
@@ -20144,10 +20186,7 @@ var version = "v1.23.2";
             }
             case "changeTheme":
               return {
-                layout: Ca.updatePlatformer(
-                  Ca.updateGround(Ca.updateTheme(t, e.theme), e.useGround),
-                  e.platformerMode,
-                ),
+                layout: Ca.updatePlatformer(Ca.updateGround(Ca.updateTheme(t, e.theme), e.useGround), e.platformerMode),
                 runHistory: a,
                 newAssets: e.theme.id !== t.properties.theme.id,
               };
@@ -47208,6 +47247,7 @@ var version = "v1.23.2";
               }
               return;
             }
+
             const isPlatformer = !!inViewLayout.properties.platformerMode;
             const activeDir = isPlatformer ? moveDir : U.playerDir;
 
@@ -49144,7 +49184,7 @@ var version = "v1.23.2";
                 isBonusSong: false,
               },
               hope: {
-                name: "Hope (Platformer Recommended)",
+                name: "Hope (Platformer Recommended, Original)",
                 author: "Outline Gamer",
                 fileName: "audio/tracks/outline-gamer-hope.mp3",
                 bpm: 120,
@@ -49308,6 +49348,13 @@ var version = "v1.23.2";
                 author: "Solkraig",
                 bpm: 140,
                 fileName: "audio/tracks/solkraig-phobos.mp3"
+              },
+              aboutStars: {
+                name: "About Stars (Platformer Recommended, Original)",
+                author: "Outline Gamer",
+                fileName: "audio/tracks/outline-gamer-about-stars.mp3",
+                bpm: 120,
+                isBonusSong: false,
               },
               cloud9: {
                 name: "Cloud 9",
@@ -53362,6 +53409,7 @@ var version = "v1.23.2";
             e[(e.Endgame = 62)] = "Endgame";
             e[(e.Nostalgia = 63)] = "Nostalgia";
             e[(e.Hope = 64)] = "Hope";
+            e[(e.AboutStars = 65)] = "AboutStars";
             // you know what? I'm not gonna put songs here. This variable (Rd) isn't even used anywhere.
           })(Rd || (Rd = {})),
           (function (e) {
@@ -53502,6 +53550,7 @@ var version = "v1.23.2";
             e[(e.Endgame = 73)] = "Endgame";
             e[(e.Nostalgia = 74)] = "Nostalgia";
             e[(e.Hope = 75)] = "Hope";
+            e[(e.AboutStars = 75)] = "AboutStars";
           })(Nd || (Nd = {})),
           (function (e) {
             ((e[(e.World1 = 0)] = "World1"),
@@ -54550,6 +54599,7 @@ var version = "v1.23.2";
             [Nd.Endgame]: hl.songs.endgame,
             [Nd.Nostalgia]: hl.songs.nostalgia,
             [Nd.Hope]: hl.songs.hope,
+            [Nd.AboutStars]: hl.songs.aboutStars,
           },
           Hd = {
             [ld.Rot0]: 0,
