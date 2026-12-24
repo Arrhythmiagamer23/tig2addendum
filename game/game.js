@@ -3,7 +3,7 @@ var game;
 var bgOnly = false,
   showcaseOnly = false;
 
-var version = "v1.24.0";
+var version = "v1.25.0";
 (() => {
   var e = {
       8465: (e, t, a) => {
@@ -20186,7 +20186,10 @@ var version = "v1.24.0";
             }
             case "changeTheme":
               return {
-                layout: Ca.updatePlatformer(Ca.updateGround(Ca.updateTheme(t, e.theme), e.useGround), e.platformerMode),
+                layout: Ca.updateGround(
+                  Ca.updatePlatformer(Ca.updateTheme(t, e.theme), e.platformerMode),
+                  e.useGround,
+                ),
                 runHistory: a,
                 newAssets: e.theme.id !== t.properties.theme.id,
               };
@@ -33035,7 +33038,7 @@ var version = "v1.24.0";
               "audio/levels/flag.wav",
               "audio/levels/direction-change.wav",
               "audio/levels/coin-collect.wav",
-              "audio/levels/switch-button.mp3",
+              "audio/levels/switch-button.wav",
               "audio/levels/missile.wav",
               "audio/levels/portal1.wav",
               "audio/levels/portal2.wav",
@@ -45418,7 +45421,7 @@ var version = "v1.24.0";
                 { inViewLayout: f, inViewLayoutAtTime: inViewLayoutAtTime } = e;
               const E = m.properties.theme,
                 usingGround = m.properties.useGround,
-                platformerMode = m.properties.togglePlatformer,
+                usingPlatformerMode = m.properties.platformerMode,
                 b =
                   selectedObjects.length > 0
                     ? m[selectedObjects[0].array][selectedObjects[0].index]
@@ -45575,12 +45578,12 @@ var version = "v1.24.0";
                   menuView: t.toolsMenuView,
                   theme: E,
                   useGround: usingGround,
-                  platformerMode: platformerMode,
+                  platformerMode: usingPlatformerMode,
                   togglePlatformer: () => {
                     h({
                       type: "changeTheme",
                       theme: E,
-                      platformerMode: !platformerMode,
+                      platformerMode: !usingPlatformerMode,
                     });
                   },
                   toggleGround: (e) => {
@@ -45600,7 +45603,7 @@ var version = "v1.24.0";
                       type: "changeTheme",
                       theme: e,
                       useGround: usingGround,
-                      platformerMode: platformerMode,
+                      platformerMode: usingPlatformerMode,
                     });
                   },
                 }),
@@ -49056,6 +49059,14 @@ var version = "v1.24.0";
           },
           hl = {
             songs: {
+              firstLevel: {
+                name: "First Level",
+                author: "MJS1",
+                fileName: "audio/tracks/mjs1-first-level.mp3",
+                bpm: 128,
+                label: "Tutorial Music",
+                isBonusSong: false,
+              },
               dragonfly: {
                 name: "Dragonfly",
                 author: "Nitro Fun",
@@ -53410,6 +53421,7 @@ var version = "v1.24.0";
             e[(e.Nostalgia = 63)] = "Nostalgia";
             e[(e.Hope = 64)] = "Hope";
             e[(e.AboutStars = 65)] = "AboutStars";
+            e[(e.FirstLevel = 66)] = "FirstLevel";
             // you know what? I'm not gonna put songs here. This variable (Rd) isn't even used anywhere.
           })(Rd || (Rd = {})),
           (function (e) {
@@ -53551,6 +53563,7 @@ var version = "v1.24.0";
             e[(e.Nostalgia = 74)] = "Nostalgia";
             e[(e.Hope = 75)] = "Hope";
             e[(e.AboutStars = 75)] = "AboutStars";
+            e[(e.FirstLevel = 76)] = "FirstLevel";
           })(Nd || (Nd = {})),
           (function (e) {
             ((e[(e.World1 = 0)] = "World1"),
@@ -54600,6 +54613,7 @@ var version = "v1.24.0";
             [Nd.Nostalgia]: hl.songs.nostalgia,
             [Nd.Hope]: hl.songs.hope,
             [Nd.AboutStars]: hl.songs.aboutStars,
+            [Nd.FirstLevel]: hl.songs.firstLevel,
           },
           Hd = {
             [ld.Rot0]: 0,
@@ -70528,10 +70542,13 @@ var version = "v1.24.0";
               Ga("audio/levels/coin-collect.wav", e, t, 0);
             },
             hitSwitch: () => {
-              Ga("audio/levels/switch-button.mp3", e, t, 0);
+              Ga("audio/levels/switch-button.wav", e, t, 0);
             },
             hitDirectionChange: () => {
               Ga("audio/levels/direction-change.wav", e, t, 0);
+            },
+            JumpOrb: () => {
+              Ga("audio/levels/JumpOrb.ogg", e, t, 0);
             },
             hitSpeedChange: (a, i) => {
               let n;
